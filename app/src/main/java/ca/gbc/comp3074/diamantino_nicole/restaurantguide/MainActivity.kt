@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 var selectedRestaurant by remember {
-                    mutableStateOf("Bella Italia")
+                    mutableStateOf("")
                 }
                 var selectedRestaurantId by remember {
                     mutableStateOf(-1L)
@@ -72,14 +72,9 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onRestaurantClick = { restaurantId ->
                                     selectedRestaurantId = restaurantId
-                                    selectedRestaurant = when (restaurantId) {
-                                        -1L -> "Bella Italia"
-                                        -2L -> "Sushi House"
-                                        -3L -> "Green Garden"
-                                        else -> restaurants.find {
+                                    selectedRestaurant = restaurants.find {
                                             it.restaurantId == restaurantId
                                         }?.name ?: ""
-                                    }
 
                                     currentScreen = "Details"
                                 },
