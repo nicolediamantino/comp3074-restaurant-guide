@@ -1,15 +1,15 @@
-
 package ca.gbc.comp3074.diamantino_nicole.restaurantguide.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
 import ca.gbc.comp3074.diamantino_nicole.restaurantguide.model.Restaurant
 
 @Composable
@@ -20,129 +20,185 @@ fun HomeScreen(
     onAddRestaurantClick: () -> Unit,
     restaurants: List<Restaurant> = emptyList()
 ) {
-
-    // Stores the text typed in the search bar
-    var searchQuery by remember { mutableStateOf("") }
-
-    // Sample restaurants using the team's Restaurant model
-    val sampleRestaurants = listOf(
-        Restaurant(
-            restaurantId = -1L,
-            name = "Bella Italia",
-            address = "123 King Street, Toronto",
-            tags = "Italian, Pasta",
-            rating = 5f
-        ),
-        Restaurant(
-            restaurantId = -2L,
-            name = "Sushi House",
-            address = "456 Queen Street, Toronto",
-            tags = "Japanese, Sushi",
-            rating = 4f
-        ),
-        Restaurant(
-            restaurantId = -3L,
-            name = "Green Garden",
-            address = "789 Bloor Street, Toronto",
-            tags = "Vegetarian",
-            rating = 5f
-        )
-    )
-
-    // Combine sample restaurants with saved restaurants
-    val allRestaurants = sampleRestaurants + restaurants
-
-    // Filter restaurants by name or tags
-    val filteredRestaurants = allRestaurants.filter { restaurant ->
-        restaurant.name.contains(searchQuery, ignoreCase = true) ||
-                restaurant.tags.contains(searchQuery, ignoreCase = true)
+    var searchQuery by rememberSaveable {
+        mutableStateOf("")
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
+    val allRestaurants = restaurants
+
+    val filteredRestaurants = remember(
+        allRestaurants,
+        searchQuery
     ) {
+        val query = searchQuery.trim()
 
-        // Page title
-        Text(
-            text = "Restaurant Guide",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        allRestaurants.filter { restaurant ->
+            restaurant.name.contains(query, ignoreCase = true) ||
+                    restaurant.tags.contains(query, ignoreCase = true) ||
+                    restaurant.address.contains(query, ignoreCase = true)
+        }
+    }
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Search bar
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            label = { Text("Search restaurants or tags") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Restaurant list title
-        Text(
-            text = "My Restaurants",
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Display restaurants matching the search
-        if (filteredRestaurants.isEmpty()) {
-
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(20.dp)
+        ) {
+            // Header
             Text(
-                text = "No restaurants found.",
-                style = MaterialTheme.typography.bodyMedium
+                text = "Restaurant Guide",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
             )
 
-        } else {
+            Spacer(modifier = Modifier.height(6.dp))
 
-            filteredRestaurants.forEach { restaurant ->
+            Text(
+                text = "Discover and save your favourite restaurants.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-                RestaurantCard(
-                    name = restaurant.name,
-                    cuisine = restaurant.tags,
-                    address = restaurant.address,
-                    rating = restaurant.rating.toInt(),
-                    onClick = {
-                        onRestaurantClick(restaurant.restaurantId)
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Search bar
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("Search restaurants") },
+                placeholder = {
+                    Text("Name, cuisine or address")
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                singleLine = true,
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        TextButton(
+                            onClick = { searchQuery = "" }
+                        ) {
+                            Text("Clear")
+                        }
                     }
+                }
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Restaurant list header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "My Restaurants",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Text(
+                    text = "${filteredRestaurants.size} found",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Restaurant list
+            if (filteredRestaurants.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "No restaurants found",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = "Try a different search.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        TextButton(
+                            onClick = { searchQuery = "" }
+                        ) {
+                            Text("Clear search")
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 12.dp)
+                ) {
+                    items(
+                        items = filteredRestaurants,
+                        key = { it.restaurantId }
+                    ) { restaurant ->
+                        RestaurantCard(
+                            name = restaurant.name,
+                            cuisine = restaurant.tags,
+                            address = restaurant.address,
+                            rating = restaurant.rating.toInt(),
+                            onClick = {
+                                onRestaurantClick(
+                                    restaurant.restaurantId
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Add restaurant
+            Button(
+                onClick = onAddRestaurantClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = MaterialTheme.shapes.large
+            ) {
+                Text(
+                    text = "+ Add Restaurant",
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // About Us
+            OutlinedButton(
+                onClick = onAboutClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = MaterialTheme.shapes.large
+            ) {
+                Text("About Us")
+            }
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Add Restaurant button
-        Button(
-            onClick = onAddRestaurantClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Add Restaurant")
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // About Us button
-        Button(
-            onClick = onAboutClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("About Us")
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 
-// Restaurant Card
 @Composable
 fun RestaurantCard(
     name: String,
@@ -151,44 +207,101 @@ fun RestaurantCard(
     rating: Int,
     onClick: () -> Unit
 ) {
+    val safeRating = rating.coerceIn(0, 5)
 
     Card(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
     ) {
-
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = name.firstOrNull()
+                                ?.uppercase() ?: "?",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Text(
+                        text = cuisine.ifBlank {
+                            "No cuisine specified"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Text(
+                    text = "›",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Text(
-                text = name,
-                style = MaterialTheme.typography.titleMedium
+                text = address.ifBlank {
+                    "Address unavailable"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = cuisine,
-                style = MaterialTheme.typography.bodyMedium
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant
             )
 
-            Text(
-                text = address,
-                style = MaterialTheme.typography.bodySmall
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "★".repeat(safeRating) +
+                            "☆".repeat(5 - safeRating),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.tertiary
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Display restaurant rating as stars
-            val safeRating = rating.coerceIn(0, 5)
-
-            Text(
-                text = "★".repeat(safeRating) +
-                        "☆".repeat(5 - safeRating)
-            )
+                Text(
+                    text = "$safeRating/5",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

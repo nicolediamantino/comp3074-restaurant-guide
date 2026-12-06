@@ -1,75 +1,115 @@
 package ca.gbc.comp3074.diamantino_nicole.restaurantguide.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-
 import androidx.compose.ui.platform.LocalContext
-import ca.gbc.comp3074.diamantino_nicole.restaurantguide.model.Restaurant
+import androidx.compose.ui.unit.dp
 
-
-private val RestaurantLightColorScheme = lightColorScheme(
+// Light colour scheme
+private val LightColorScheme = lightColorScheme(
     primary = ForestGreen,
-    onPrimary = White,
-    secondary = DarkGreen,
-    onSecondary = White,
-    background = Cream,
-    onBackground = TextDark,
-    surface = White,
-    onSurface = TextDark,
-    error = DeleteRed,
-    onError = White
+    onPrimary = Color.White,
+    primaryContainer = LightSage,
+    onPrimaryContainer = DeepGreen,
+
+    secondary = SageGreen,
+    onSecondary = Color.White,
+    secondaryContainer = LightSage,
+    onSecondaryContainer = DeepGreen,
+
+    tertiary = Gold,
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF8E7BF),
+    onTertiaryContainer = Color(0xFF513B12),
+
+    background = WarmCream,
+    onBackground = Charcoal,
+
+    surface = SoftWhite,
+    onSurface = Charcoal,
+    surfaceVariant = LightSage,
+    onSurfaceVariant = MutedText,
+
+    outline = SageGreen,
+    outlineVariant = SoftBorder,
+
+    error = ErrorRed,
+    onError = Color.White
 )
 
+// Dark colour scheme
+private val DarkColorScheme = darkColorScheme(
+    primary = MintGreen,
+    onPrimary = DeepGreen,
+    primaryContainer = ForestGreen,
+    onPrimaryContainer = LightText,
 
-private val RestaurantDarkColorScheme = darkColorScheme(
-    primary = LightGreen,
-    onPrimary = DarkGreen,
-    secondary = ForestGreen,
-    onSecondary = White,
-    background = DarkGreen,
-    onBackground = White,
-    surface = Color(0xFF35483B),
-    onSurface = White,
-    error = DeleteRed,
-    onError = White
+    secondary = MintGreen,
+    onSecondary = DeepGreen,
+    secondaryContainer = DarkBorder,
+    onSecondaryContainer = LightText,
 
+    tertiary = LightGold,
+    onTertiary = Color(0xFF402D08),
+    tertiaryContainer = Color(0xFF594419),
+    onTertiaryContainer = LightGold,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = DarkBackground,
+    onBackground = LightText,
+
+    surface = DarkSurface,
+    onSurface = LightText,
+    surfaceVariant = DarkBorder,
+    onSurfaceVariant = LightText,
+
+    outline = MintGreen,
+    outlineVariant = DarkBorder
+)
+
+// Reusable component shapes
+val RestaurantShapes = Shapes(
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 @Composable
 fun RestaurantGuideTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if(darkTheme) {
-        RestaurantDarkColorScheme
-    } else{
-        RestaurantLightColorScheme
-    }
+    val colorScheme = when {
+        dynamicColor &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            val context = LocalContext.current
 
+            if (darkTheme) {
+                dynamicDarkColorScheme(context)
+            } else {
+                dynamicLightColorScheme(context)
+            }
+        }
+
+        darkTheme -> DarkColorScheme
+        else -> LightColorScheme
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = RestaurantShapes,
         content = content
     )
 }
