@@ -19,6 +19,11 @@ import androidx.compose.runtime.setValue
 import ca.gbc.comp3074.diamantino_nicole.restaurantguide.data.RestaurantDataStorage
 import kotlinx.coroutines.launch
 import ca.gbc.comp3074.diamantino_nicole.restaurantguide.data.RestaurantDatabase
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.background
+import ca.gbc.comp3074.diamantino_nicole.restaurantguide.ui.theme.DeleteRed
 
 @Composable
 fun RestaurantDetailsScreen(
@@ -30,6 +35,7 @@ fun RestaurantDetailsScreen(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+
     val restaurantStorage = remember(context) {
         RestaurantDatabase.getDatabase(context).restaurantDataStorage()
     }
@@ -75,6 +81,7 @@ fun RestaurantDetailsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
         Text(
@@ -93,18 +100,19 @@ fun RestaurantDetailsScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Button(onClick = onEditClick) {
+        Button(
+            onClick = onEditClick ,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = RoundedCornerShape(12.dp)
+        ){
             Text("Edit Restaurant")
         }
 
-        Button(
-            onClick = {
-                showDeleteDialog = true
-            },
-            enabled = restaurant != null && !isDeleting
-            ) {
-            Text("Delete Restaurant")
-        }
+        Spacer(modifier = Modifier.height(20.dp))
 
         if (showDeleteDialog && restaurant != null) {
             AlertDialog(
@@ -166,28 +174,141 @@ fun RestaurantDetailsScreen(
         }
         Button(
             onClick = {
-                val mapUrl = Uri.parse(
-                    "https://www.google.com/maps/search/?api=1&query=" +
-                        Uri.encode(address)
-                )
-                val intent = Intent(Intent.ACTION_VIEW, mapUrl)
-                context.startActivity(intent)
+                showDeleteDialog = true
+            },
+            enabled = restaurant != null && !isDeleting,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = DeleteRed,
+                contentColor = Color.White
+            ),
+            shape = RoundedCornerShape(12.dp)
+            ) {
+            Text("Delete Restaurant")
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+
+
+        if (showDeleteDialog && restaurant != null) {
+            AlertDialog(
+                onDismissRequest = {
+                if (!isDeleting) {
+                    showDeleteDialog = false
+                }
+            },
+            title = {
+                Text("Delete Restaurant")
+            },
+            text = {
+                Text("Are you sure you want to delete this restaurant?")
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        if (!isDeleting) {
+                            isDeleting = true
+
+                            coroutineScope.launch {
+                                try {
+                                    restaurantStorage.deleteRestaurant(restaurant)
+                                    showDeleteDialog = false
+
+                                    Toast.makeText(
+                                        context, "Restaurant deleted successfully!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    onBackClick()
+
+                                } catch (e: Exception) {
+                                    Toast.makeText(
+                                        context, "Error deleting restaurant.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+
+                                    isDeleting = false
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        showDeleteDialog = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
             }
-        ) {
+            )
+        }
+        Button(
+            onClick = onMapClick,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = RoundedCornerShape(12.dp)
+                ){
+
             Text("View Map")
         }
+        Spacer(modifier = Modifier.height(20.dp))
 
-        Button(onClick = onMapClick) {
-            Text("Get Directions")
-        }
+//FINAL IMPLEMENTATION---share the restaurant details
+        Button(onClick = {
+            // Create an Intent to share the restaurant details
+            val shareMessage = """
+                Restaurant Name: $restaurantName
+                Address: $address
+                Phone: $phone
+                Description: $description
+                Tags: $tags
+                Rating: $rating/5stars
+                Shared from Restaurant Guide App
+            """.trimIndent()
 
-        Button(onClick = {}) {
-            Text("Share via Email")
+            //Creating an android sharing intent
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain" //sharing plain text
+                putExtra(Intent.EXTRA_SUBJECT, "Restaurant Recommendation")
+                putExtra(Intent.EXTRA_TEXT, shareMessage)
+            }
+
+            //Display android's sharing menu
+            val chooser = Intent.createChooser(
+                shareIntent,
+                "Share Restaurant"
+            )
+            context.startActivity(chooser)
+
+        },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = RoundedCornerShape(12.dp)
+            ) {
+            Text("Share Restaurant")
         }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Button(onClick = onBackClick) {
+        Button(onClick = onBackClick,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = RoundedCornerShape(12.dp)
+            ) {
             Text("Back to Home")
         }
     }
