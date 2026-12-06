@@ -22,3 +22,16 @@ val MintGreen = Color(0xFFA8D5BA)
 val LightGold = Color(0xFFE4BD70)
 val LightText = Color(0xFFE5EEE7)
 val DarkBorder = Color(0xFF48594E)
+
+// Compatibility with existing screens
+val Cream = WarmCream
+val DarkGreen = DeepGreen
+val White = SoftWhite
+val DeleteRed = ErrorRed
+val LightGreen = LightSage
+val TextDark = Charcoal
+
+// Original Material theme colours
+val Purple40 = Color(0xFF6650A4)
+val PurpleGrey40 = Color(0xFF625B71)
+val Pink40 = Color(0xFF7D5260)

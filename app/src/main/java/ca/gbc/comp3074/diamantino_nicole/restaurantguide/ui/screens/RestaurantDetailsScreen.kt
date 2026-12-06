@@ -1,6 +1,7 @@
 package ca.gbc.comp3074.diamantino_nicole.restaurantguide.ui.screens
 
 import android.content.Intent
+import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
@@ -40,42 +41,13 @@ fun RestaurantDetailsScreen(
         mutableStateOf(false)
     }
 
-    val address = restaurant?.address ?: when (restaurantName) {
-        "Bella Italia" -> "123 King Street, Toronto"
-        "Sushi House" -> "456 Queen Street, Toronto"
-        "Green Garden" -> "789 Bloor Street, Toronto"
-        else -> "Address unavailable"
-    }
-
-    val phone = restaurant?.phoneNo ?: when (restaurantName) {
-        "Bella Italia" -> "416-555-1234"
-        "Sushi House" -> "416-555-5678"
-        "Green Garden" -> "416-555-9012"
-        else -> "Phone unavailable"
-    }
-
-    val description = restaurant?.description ?: when (restaurantName) {
-        "Bella Italia" -> "Italian restaurant"
-        "Sushi House" -> "Japanese restaurant"
-        "Green Garden" -> "Vegetarian restaurant"
-        else -> "No description"
-    }
-
-    val tags = restaurant?.tags ?: when (restaurantName) {
-        "Bella Italia" -> "Italian, Pasta"
-        "Sushi House" -> "Japanese, Sushi"
-        "Green Garden" -> "Vegetarian, Healthy"
-        else -> "No tags"
-    }
-
-    val rating = restaurant?.rating?.toInt() ?: when (restaurantName) {
-        "Bella Italia" -> 5
-        "Sushi House" -> 4
-        "Green Garden" -> 5
-        else -> 0
-    }
-
-    val safeRating = rating.coerceIn(0, 5)
+    val name = restaurant?.name ?: restaurantName
+    val address = restaurant?.address ?: "Address unavailable"
+    val phone = restaurant?.phoneNo ?: "Phone unavailable"
+    val description = restaurant?.description ?: "No description"
+    val tags = restaurant?.tags ?: "No tags"
+    val rating = restaurant?.rating ?: 0f
+    val safeRating = rating.toInt().coerceIn(0, 5)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -116,7 +88,7 @@ fun RestaurantDetailsScreen(
                     )
 
                     Text(
-                        text = restaurant?.name ?: restaurantName,
+                        text = name,
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onPrimary
                     )
@@ -203,9 +175,10 @@ fun RestaurantDetailsScreen(
                 color = MaterialTheme.colorScheme.primary
             )
 
+            // Edit restaurant
             Button(
                 onClick = onEditClick,
-                enabled = !isDeleting,
+                enabled = restaurant != null && !isDeleting,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
@@ -214,7 +187,7 @@ fun RestaurantDetailsScreen(
                 Text("Edit Restaurant")
             }
 
-            // Existing map functionality
+            // View Map
             OutlinedButton(
                 onClick = {
                     try {
@@ -230,7 +203,7 @@ fun RestaurantDetailsScreen(
 
                         context.startActivity(intent)
 
-                    } catch (e: android.content.ActivityNotFoundException) {
+                    } catch (e: ActivityNotFoundException) {
                         Toast.makeText(
                             context,
                             "No application available to open maps.",
@@ -238,7 +211,9 @@ fun RestaurantDetailsScreen(
                         ).show()
                     }
                 },
-                enabled = !isDeleting,
+                enabled = restaurant != null &&
+                        address.isNotBlank() &&
+                        !isDeleting,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
@@ -247,9 +222,10 @@ fun RestaurantDetailsScreen(
                 Text("View Map")
             }
 
+            // Directions
             OutlinedButton(
                 onClick = onMapClick,
-                enabled = !isDeleting,
+                enabled = restaurant != null && !isDeleting,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
@@ -258,16 +234,57 @@ fun RestaurantDetailsScreen(
                 Text("Get Directions")
             }
 
-            // Reserved for teammate's email implementation
+            // Share restaurant details
             OutlinedButton(
-                onClick = {},
-                enabled = !isDeleting,
+                onClick = {
+                    val shareMessage = """
+                        Restaurant Name: $name
+                        Address: $address
+                        Phone: $phone
+                        Description: $description
+                        Tags: $tags
+                        Rating: $rating/5 stars
+
+                        Shared from Restaurant Guide App
+                    """.trimIndent()
+
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+
+                        putExtra(
+                            Intent.EXTRA_SUBJECT,
+                            "Restaurant Recommendation"
+                        )
+
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            shareMessage
+                        )
+                    }
+
+                    try {
+                        val chooser = Intent.createChooser(
+                            shareIntent,
+                            "Share Restaurant"
+                        )
+
+                        context.startActivity(chooser)
+
+                    } catch (e: ActivityNotFoundException) {
+                        Toast.makeText(
+                            context,
+                            "No sharing application available.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                },
+                enabled = restaurant != null && !isDeleting,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
                 shape = MaterialTheme.shapes.large
             ) {
-                Text("Share via Email")
+                Text("Share Restaurant")
             }
 
             HorizontalDivider(
@@ -275,7 +292,7 @@ fun RestaurantDetailsScreen(
             )
 
             // Delete restaurant
-            OutlinedButton(
+            Button(
                 onClick = {
                     showDeleteDialog = true
                 },
@@ -284,8 +301,9 @@ fun RestaurantDetailsScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
                 shape = MaterialTheme.shapes.large,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
                 )
             ) {
                 Text(
@@ -297,19 +315,11 @@ fun RestaurantDetailsScreen(
                 )
             }
 
-            if (restaurant == null) {
-                Text(
-                    text = "Sample restaurants cannot be deleted.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
 
-    // Existing delete confirmation logic
+    // Delete confirmation
     if (showDeleteDialog && restaurant != null) {
         AlertDialog(
             onDismissRequest = {

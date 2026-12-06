@@ -103,9 +103,17 @@ class MainActivity : ComponentActivity() {
                                     currentScreen = "edit"
                                 }
                             )
-
+//FINAL IMPLEMENTATION
                             "Map" -> MapScreen(
                                 restaurantName = selectedRestaurant,
+                                //using the saved address for custom restaurants
+                                address = restaurantToEdit?.address ?: when (selectedRestaurant) {
+                                    "Bella Italia" -> "123 King Street, Toronto"
+                                    "Sushi House" -> "456 Queen Street, Toronto"
+                                    "Green Garden" -> "789 Bloor Street, Toronto"
+                                    else -> ""
+                                },
+
                                 onBack = {
                                     currentScreen = "Details"
                                 }

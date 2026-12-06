@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
+// Light colour scheme
 private val LightColorScheme = lightColorScheme(
     primary = ForestGreen,
     onPrimary = Color.White,
@@ -45,6 +46,7 @@ private val LightColorScheme = lightColorScheme(
     onError = Color.White
 )
 
+// Dark colour scheme
 private val DarkColorScheme = darkColorScheme(
     primary = MintGreen,
     onPrimary = DeepGreen,

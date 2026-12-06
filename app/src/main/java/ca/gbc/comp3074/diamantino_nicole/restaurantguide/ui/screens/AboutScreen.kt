@@ -105,19 +105,28 @@ fun AboutScreen(onBack: () -> Unit) {
                         modifier = Modifier.padding(16.dp)
                     ) {
 
-                        TeamMember("Nicole Diamantino")
+                        TeamMember(
+                            name = "Nicole Diamantino",
+                            studentId = "101394035"
+                        )
 
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
 
-                        TeamMember("Vera Brazao")
+                        TeamMember(
+                            name = "Vera Brazao",
+                            studentId = "101428180"
+                        )
 
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
 
-                        TeamMember("Gargi Borphukan")
+                        TeamMember(
+                            name = "Gargi Borphukan",
+                            studentId = "101534508"
+                        )
                     }
                 }
 
@@ -177,7 +186,10 @@ fun AboutScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun TeamMember(name: String) {
+fun TeamMember(
+    name: String,
+    studentId: String
+) {
 
     val initials = name
         .split(" ")
@@ -222,7 +234,7 @@ fun TeamMember(name: String) {
             )
 
             Text(
-                text = "Application Developer",
+                text = "Student ID: $studentId",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
